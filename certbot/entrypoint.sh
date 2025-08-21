@@ -49,7 +49,7 @@ if [ ! -f "$cert_path" ]; then
     --agree-tos \
     --no-eff-email \
     --force-renewal \
-    $domain_args --staging
+    $domain_args #--staging
     
   # 检查申请是否成功
   if [ $? -ne 0 ]; then
