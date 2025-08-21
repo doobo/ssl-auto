@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:latest
+    container_name: ${NGINX_CONTAINER_NAME}
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # 挂载 Nginx 配置文件目录
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      # 共享证书和验证目录
+      - certbot_certs:/etc/letsencrypt
+      - certbot_webroot:/var/www/certbot
+    depends_on:
+      - certbot
+
+  certbot:
+    build:
+      context: ./certbot
+    container_name: certbot-server
+    restart: always
+    volumes:
+      # 共享证书和验证目录
+      - certbot_certs:/etc/letsencrypt
+      - certbot_webroot:/var/www/certbot
+      # 挂载 Docker socket 以便可以重载 Nginx
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DOMAINS=${DOMAINS}
+      - EMAIL=${EMAIL}
+      - NGINX_CONTAINER_NAME=${NGINX_CONTAINER_NAME}
+
+volumes:
+  certbot_certs:
+  certbot_webroot:
